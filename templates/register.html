@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Create account</h2>
+<p><small>Only verified institutional emails are accepted: {{ domains|join(', ') }}</small></p>
+<form method="post">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label>Full name <input name="name" required minlength="2" maxlength="60"></label>
+  <label>Institutional email <input type="email" name="email" required autocomplete="username"></label>
+  <div class="grid">
+    <label>Hostel / Block <input name="block" required maxlength="30" placeholder="e.g. Hall 5"></label>
+    <label>Room no. (kept private until a booking is confirmed)
+      <input name="room" required maxlength="30"></label>
+  </div>
+  <label>Password (min 8 characters)
+    <input type="password" name="password" required minlength="8" maxlength="128" autocomplete="new-password"></label>
+  <button type="submit">Sign up</button>
+</form>
+{% endblock %}

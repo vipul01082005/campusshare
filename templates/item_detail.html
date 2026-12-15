@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block content %}
+<article>
+  <h2>{{ item.title }}</h2>
+  {% if item.photo %}<img src="{{ url_for('uploads', name=item.photo) }}" alt="{{ item.title }}">{% endif %}
+  <p>{{ item.description }}</p>
+  <p><small>{{ item.category }} · Condition: {{ item.condition }} · Max {{ item.max_days }} days<br>
+    Owner: {{ item.owner_name }} · {{ item.owner_block }} · Trust {{ item.owner_trust }}<br>
+    Exact room and contact details are shared once a booking is confirmed.</small></p>
+</article>
+
+<h4>Unavailable dates</h4>
+{% for r in booked %}<p>🔒 {{ r.start_date }} → {{ r.end_date }}</p>
+{% else %}<p>Fully available.</p>{% endfor %}
+
+{% if item.owner_id == me.id %}
+  <form method="post" action="{{ url_for('item_delete', iid=item.id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button class="contrast" type="submit">Delete listing</button>
+  </form>
+{% else %}
+  <h4>Request to borrow</h4>
+  <form method="post" action="{{ url_for('book', iid=item.id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="grid">
+      <label>From <input type="date" name="start" min="{{ today }}" required></label>
+      <label>To <input type="date" name="end" min="{{ today }}" required></label>
+    </div>
+    <button type="submit">Send request</button>
+  </form>
+{% endif %}
+{% endblock %}

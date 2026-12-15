@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>List an item</h2>
+<form method="post" enctype="multipart/form-data">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label>Title <input name="title" required minlength="3" maxlength="80"></label>
+  <label>Description <textarea name="description" maxlength="500"></textarea></label>
+  <div class="grid">
+    <label>Category <select name="category" required>
+      {% for c in CATEGORIES %}<option>{{ c }}</option>{% endfor %}</select></label>
+    <label>Condition <select name="condition" required>
+      {% for c in CONDITIONS %}<option>{{ c }}</option>{% endfor %}</select></label>
+    <label>Max borrow days <input type="number" name="max_days" min="1" max="30" value="7" required></label>
+  </div>
+  <label>Photo (JPG/PNG/WEBP, max 3 MB) <input type="file" name="photo" accept="image/jpeg,image/png,image/webp"></label>
+  <button type="submit">Publish listing</button>
+</form>
+{% endblock %}

@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CampusShare · Community Resource Operations</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+  <style>
+    :root {
+      --cs-accent: #2563eb;
+      --cs-accent-soft: rgba(37, 99, 235, 0.12);
+      --cs-ok: #16a34a;
+      --cs-warn: #d97706;
+      --cs-danger: #dc2626;
+      --cs-surface: #ffffff;
+      --cs-border: rgba(15, 23, 42, 0.10);
+      --cs-ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Jitter-inspired entrance & micro-motion */
+    @keyframes csFadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.99);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @keyframes csPulseBadge {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.28); }
+      50% { box-shadow: 0 0 0 7px rgba(37, 99, 235, 0); }
+    }
+
+    @keyframes csOtpPop {
+      0% { transform: scale(0.92); opacity: 0.4; }
+      70% { transform: scale(1.03); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .cs-animate-in {
+      animation: csFadeSlideUp 0.42s var(--cs-ease-spring) both;
+    }
+
+    .cs-stagger > * {
+      animation: csFadeSlideUp 0.45s var(--cs-ease-spring) both;
+    }
+    .cs-stagger > *:nth-child(1) { animation-delay: 0.04s; }
+    .cs-stagger > *:nth-child(2) { animation-delay: 0.08s; }
+    .cs-stagger > *:nth-child(3) { animation-delay: 0.12s; }
+    .cs-stagger > *:nth-child(4) { animation-delay: 0.16s; }
+    .cs-stagger > *:nth-child(5) { animation-delay: 0.20s; }
+    .cs-stagger > *:nth-child(6) { animation-delay: 0.24s; }
+
+    /* Haulix logistics-style telemetry cards & interactive hover */
+    .cs-card {
+      background: var(--cs-surface);
+      border: 1px solid var(--cs-border);
+      border-radius: 14px;
+      padding: 1.15rem 1.25rem;
+      box-shadow: 0 4px 18px rgba(15, 23, 42, 0.04);
+      transition: transform 0.24s var(--cs-ease-spring), box-shadow 0.24s var(--cs-ease-spring), border-color 0.24s ease;
+    }
+
+    .cs-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 26px rgba(15, 23, 42, 0.08);
+      border-color: rgba(37, 99, 235, 0.32);
+    }
+
+    .cs-kpi-num {
+      font-size: 1.75rem;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+    }
+
+    .cs-meter-track {
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.08);
+      overflow: hidden;
+      margin-top: 0.6rem;
+    }
+
+    .cs-meter-fill {
+      height: 100%;
+      width: var(--fill, 50%);
+      border-radius: 999px;
+      background: linear-gradient(90deg, #2563eb, #16a34a);
+      transition: width 0.8s var(--cs-ease-spring);
+    }
+
+    .cs-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: var(--cs-accent-soft);
+      color: var(--cs-accent);
+    }
+
+    .cs-pill-live {
+      animation: csPulseBadge 2s infinite;
+    }
+
+    .cs-otp-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 1.6rem;
+      letter-spacing: 0.25em;
+      padding: 0.45rem 0.85rem;
+      border-radius: 10px;
+      background: #0f172a;
+      color: #f8fafc;
+      display: inline-block;
+      animation: csOtpPop 0.45s var(--cs-ease-spring) both;
+    }
+
+    .cs-thumb {
+      width: 100%;
+      height: 170px;
+      object-fit: cover;
+      border-radius: 10px;
+      margin-bottom: 0.75rem;
+      transition: transform 0.35s var(--cs-ease-spring);
+    }
+
+    .cs-card:hover .cs-thumb {
+      transform: scale(1.02);
+    }
+
+    button, [role="button"], a[role="button"] {
+      transition: transform 0.16s var(--cs-ease-spring), filter 0.16s ease !important;
+    }
+
+    button:active, [role="button"]:active {
+      transform: scale(0.97) !important;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+<header class="container">
+  <nav>
+    <ul>
+      <li>
+        <strong>
+          <a href="{{ url_for('index') }}" class="cs-pill cs-pill-live">🎒 CampusShare</a>
+        </strong>
+      </li>
+    </ul>
+    <ul>
+      {% if me %}
+        <li><a href="{{ url_for('items') }}">Browse</a></li>
+        <li><a href="{{ url_for('item_new') }}">List item</a></li>
+        <li><a href="{{ url_for('dashboard') }}">Dashboard</a></li>
+        <li><small>{{ me.name }} · <strong>{{ me.block }}</strong> · Trust {{ me.trust }} · Karma {{ me.karma }}</small></li>
+        <li>
+          <form method="post" action="{{ url_for('logout') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="secondary outline" type="submit">Log out</button>
+          </form>
+        </li>
+      {% else %}
+        <li><a href="{{ url_for('login') }}">Log in</a></li>
+        <li><a href="{{ url_for('register') }}">Sign up</a></li>
+      {% endif %}
+    </ul>
+  </nav>
+</header>
+
+<main class="container cs-animate-in">
+  {% with msgs = get_flashed_messages(with_categories=true) %}
+    {% for cat, m in msgs %}
+      <article class="cs-card cs-animate-in">
+        <small>{{ '✅' if cat == 'ok' else '⚠️' }} {{ m }}</small>
+      </article>
+    {% endfor %}
+  {% endwith %}
+  {% if error %}
+    <article class="cs-card">
+      <h3>Error {{ code }}</h3>
+      <p>{{ error }}</p>
+    </article>
+  {% endif %}
+  {% block content %}{% endblock %}
+</main>
+
+<script>
+  // Animate trust meter bar on load + count-up numbers smoothly
+  document.addEventListener("DOMContentLoaded", () => {
+    document.querySelectorAll("[data-count]").forEach((el) => {
+      const target = parseInt(el.dataset.count, 10);
+      if (Number.isNaN(target)) return;
+      const startTime = performance.now();
+      const duration = 650;
+      const step = (now) => {
+        const progress = Math.min((now - startTime) / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        el.textContent = Math.round(eased * target) + (el.dataset.suffix || "");
+        if (progress < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    });
+  });
+</script>
+</body>
+</html>

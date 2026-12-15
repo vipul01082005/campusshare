@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Browse items</h2>
+<form method="get" role="search">
+  <input type="search" name="q" value="{{ q }}" placeholder="Search calculators, Arduino, textbooks…">
+  <select name="category">
+    <option value="">All categories</option>
+    {% for c in CATEGORIES %}<option value="{{ c }}" {{ 'selected' if c == cat }}>{{ c }}</option>{% endfor %}
+  </select>
+  <label><input type="checkbox" name="same_block" value="1" {{ 'checked' if same_block }}> Only my block ({{ me.block }})</label>
+  <button type="submit">Search</button>
+</form>
+<div class="grid cs-stagger">
+{% for i in rows %}
+  <article class="cs-card">
+    {% if i.photo %}<img class="cs-thumb" src="{{ url_for('uploads', name=i.photo) }}" alt="{{ i.title }}">{% endif %}
+    <h4><a href="{{ url_for('item_detail', iid=i.id) }}">{{ i.title }}</a></h4>
+    <small>{{ i.category }} · {{ i.condition }} · max {{ i.max_days }} days<br>
+      {{ i.owner_name }} · {{ i.owner_block }} · trust {{ i.owner_trust }}</small>
+  </article>
+{% else %}<p>No items match.</p>
+{% endfor %}
+</div>
+{% endblock %}

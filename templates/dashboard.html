@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Operations Dashboard</h2>
+<div class="grid cs-stagger">
+  <div class="cs-card">
+    <small>TRUST SCORE</small>
+    <div class="cs-kpi-num" data-count="{{ me.trust }}" data-suffix="/100">{{ me.trust }}/100</div>
+    <div class="cs-meter-track">
+      <div class="cs-meter-fill" style="--fill: {{ me.trust }}%;"></div>
+    </div>
+  </div>
+  <div class="cs-card">
+    <small>KARMA BALANCE</small>
+    <div class="cs-kpi-num" data-count="{{ me.karma }}">{{ me.karma }}</div>
+    {% for l in ledger %}
+      <small>{{ '%+d'|format(l.points) }} {{ l.reason }}<br></small>
+    {% endfor %}
+  </div>
+  <div class="cs-card">
+    <small>ACTIVE FLOWS</small>
+    <div class="cs-kpi-num">{{ incoming|length + outgoing|length }}</div>
+    <small>{{ incoming|length }} incoming · {{ outgoing|length }} borrowing</small>
+  </div>
+</div>
+
+<h3>Requests on my items</h3>
+{% if incoming %}
+<div class="cs-card">
+  <table>
+    <thead><tr><th>Item</th><th>Borrower</th><th>Dates</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    {% for b in incoming %}
+      <tr>
+        <td><strong>{{ b.title }}</strong></td>
+        <td>{{ b.bor_name }} <small>({{ b.bor_block }}, trust {{ b.bor_trust }})</small></td>
+        <td>{{ b.start_date }} → {{ b.end_date }}</td>
+        <td>
+          <span class="cs-pill">{{ b.status }}</span>
+          {% if b.status == 'ACTIVE_LOAN' and b.end_date < today %} <mark>OVERDUE</mark>{% endif %}
+        </td>
+        <td><a href="{{ url_for('booking', bid=b.id) }}">Open</a></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}<p>No requests yet.</p>{% endif %}
+
+<h3>My borrowings</h3>
+{% if outgoing %}
+<div class="cs-card">
+  <table>
+    <thead><tr><th>Item</th><th>Owner</th><th>Dates</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    {% for b in outgoing %}
+      <tr>
+        <td><strong>{{ b.title }}</strong></td>
+        <td>{{ b.owner_name }}</td>
+        <td>{{ b.start_date }} → {{ b.end_date }}</td>
+        <td>
+          <span class="cs-pill">{{ b.status }}</span>
+          {% if b.status == 'ACTIVE_LOAN' and b.end_date < today %} <mark>OVERDUE – please return</mark>{% endif %}
+        </td>
+        <td><a href="{{ url_for('booking', bid=b.id) }}">Open</a></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}<p>You haven't borrowed anything yet. <a href="{{ url_for('items') }}">Browse items</a>.</p>{% endif %}
+
+<h3>My listings</h3>
+<div class="grid cs-stagger">
+{% for i in my_items %}
+  <div class="cs-card">
+    <strong><a href="{{ url_for('item_detail', iid=i.id) }}">{{ i.title }}</a></strong><br>
+    <small>{{ i.category }} · {{ i.condition }} · Max {{ i.max_days }}d</small>
+  </div>
+{% else %}<p>Nothing listed. <a href="{{ url_for('item_new') }}">List your first item</a>.</p>
+{% endfor %}
+</div>
+{% endblock %}

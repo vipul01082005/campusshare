@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>{{ b.title }} <small>· {{ b.status }}</small></h2>
+<p>{{ b.start_date }} → {{ b.end_date }}
+  {% if b.status == 'ACTIVE_LOAN' and b.end_date < today %}<mark>OVERDUE</mark>{% endif %}</p>
+
+<div class="grid">
+  <article><header>Owner</header>
+    {{ b.owner_name }} · {{ b.owner_block }}
+    {% if b.status in REVEAL %}<br>Room {{ b.owner_room }}<br>{{ b.owner_email }}
+    {% else %}<br><small>🔒 Room & contact unlock once reserved.</small>{% endif %}
+  </article>
+  <article><header>Borrower</header>
+    {{ b.bor_name }} · {{ b.bor_block }}
+    {% if b.status in REVEAL %}<br>Room {{ b.bor_room }}<br>{{ b.bor_email }}
+    {% else %}<br><small>🔒 Room & contact unlock once reserved.</small>{% endif %}
+  </article>
+</div>
+
+{# ---- Actions ---- #}
+{% macro post_btn(action, label, cls='') %}
+<form method="post" action="{{ url_for('transition', bid=b.id, action=action) }}" style="display:inline">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <button type="submit" class="{{ cls }}">{{ label }}</button>
+</form>
+{% endmacro %}
+
+{% if is_owner and b.status == 'PENDING' %}
+  {{ post_btn('approve', 'Approve') }} {{ post_btn('reject', 'Reject', 'secondary') }}
+{% endif %}
+{% if (not is_owner and b.status in ('PENDING','RESERVED')) or (is_owner and b.status == 'RESERVED') %}
+  {{ post_btn('cancel', 'Cancel booking', 'contrast outline') }}
+{% endif %}
+
+{% if b.status == 'RESERVED' %}
+  {% if is_owner %}
+  <article><header>Confirm pickup</header>
+    <p>Ask the borrower for their 4-digit pickup code and photograph the item's condition.</p>
+    <form method="post" action="{{ url_for('pickup', bid=b.id) }}" enctype="multipart/form-data">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input name="otp" pattern="\d{4}" maxlength="4" inputmode="numeric" placeholder="4-digit code" required>
+      <input type="file" name="photo" accept="image/jpeg,image/png,image/webp" required>
+      <button type="submit">Confirm pickup</button>
+    </form>
+  </article>
+  {% else %}
+  <article><header>Your pickup code</header><div class="cs-otp-code">{{ b.pickup_otp }}</div>
+    <small>Show this to the owner at handover. Do not share it earlier.</small></article>
+  {% endif %}
+{% endif %}
+
+{% if b.status == 'ACTIVE_LOAN' %}
+  {% if is_owner %}
+  <article><header>Confirm return</header>
+    <p>Ask the borrower for their 4-digit return code and photograph the returned condition.</p>
+    <form method="post" action="{{ url_for('return_item', bid=b.id) }}" enctype="multipart/form-data">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input name="otp" pattern="\d{4}" maxlength="4" inputmode="numeric" placeholder="4-digit code" required>
+      <input type="file" name="photo" accept="image/jpeg,image/png,image/webp" required>
+      <button type="submit">Confirm return</button>
+    </form>
+  </article>
+  {% else %}
+  <article><header>Your return code</header><div class="cs-otp-code">{{ b.return_otp }}</div>
+    <small>Show this to the owner when you return the item.</small></article>
+  {% endif %}
+{% endif %}
+
+{% if b.pickup_photo or b.return_photo %}
+<h4>Condition evidence</h4>
+<div class="grid">
+  {% if b.pickup_photo %}<figure><img src="{{ url_for('uploads', name=b.pickup_photo) }}" alt="Pickup condition"><figcaption>At pickup</figcaption></figure>{% endif %}
+  {% if b.return_photo %}<figure><img src="{{ url_for('uploads', name=b.return_photo) }}" alt="Return condition"><figcaption>At return</figcaption></figure>{% endif %}
+</div>
+{% endif %}
+
+{% if b.status == 'COMPLETED' and not rated %}
+<article><header>Rate this exchange</header>
+  <form method="post" action="{{ url_for('rate', bid=b.id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <select name="score" required>
+      <option value="5">5 – Excellent</option><option value="4">4 – Good</option>
+      <option value="3">3 – OK</option><option value="2">2 – Poor</option><option value="1">1 – Bad</option>
+    </select>
+    <input name="comment" maxlength="200" placeholder="Optional comment">
+    <button type="submit">Submit rating</button>
+  </form>
+</article>
+{% elif b.status == 'COMPLETED' %}<p>✅ You rated this exchange.</p>{% endif %}
+{% endblock %}
